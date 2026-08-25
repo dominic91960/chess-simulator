@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { FiTrash } from "react-icons/fi";
+import { FiTrash, FiPlus } from "react-icons/fi";
 import { TbTransferVertical } from "react-icons/tb";
 import { FiDownload } from "react-icons/fi";
 
@@ -14,6 +14,8 @@ interface ButtonAreaProps {
   snapshotRef: React.RefObject<HTMLDivElement | null>;
   setOrientation: React.Dispatch<React.SetStateAction<"white" | "black">>;
   setPosition: React.Dispatch<React.SetStateAction<PositionDataType>>;
+  onAddGridBoard: () => void;
+  gridIsFull: boolean;
 }
 
 const ButtonArea: React.FC<ButtonAreaProps> = ({
@@ -22,6 +24,8 @@ const ButtonArea: React.FC<ButtonAreaProps> = ({
   snapshotRef,
   setOrientation,
   setPosition,
+  onAddGridBoard,
+  gridIsFull,
 }) => {
   const [isExporting, setIsExporting] = useState(false);
 
@@ -55,6 +59,16 @@ const ButtonArea: React.FC<ButtonAreaProps> = ({
       <TurnIndicatorSelect turn={turn} setTurn={setTurn} />
 
       <div className="flex flex-col gap-2 bg-neutral-800 p-2">
+        {/* Add to Grid Button */}
+        <button
+          type="button"
+          className="transition-default flex w-full items-center justify-between bg-blue-600/80 px-[1em] py-[0.5em] text-white hover:bg-blue-600 disabled:opacity-50"
+          onClick={onAddGridBoard}
+          disabled={gridIsFull}
+        >
+          {gridIsFull ? "Grid Full" : "Add to Grid"} <FiPlus className="text-[1.2em]" />
+        </button>
+
         {/* Clear Button */}
         <button
           type="button"

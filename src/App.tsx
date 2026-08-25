@@ -10,7 +10,9 @@ import {
 import DragMenu from "./components/DragMenu";
 import BoardArea from "./components/BoardArea";
 import ButtonArea from "./components/ButtonArea";
+import GridArea from "./components/GridArea";
 import { STARTING_POSITION } from "./lib/constants";
+import type { GridBoardData } from "./types";
 
 function App() {
   const [turn, setTurn] = useState<"white" | "black" | "none">("none");
@@ -19,6 +21,8 @@ function App() {
   const [highlightedSquares, setHighlightedSquares] = useState<Set<string>>(
     new Set(),
   );
+
+  const [gridBoards, setGridBoards] = useState<GridBoardData[]>([]);
 
   const snapshotRef = useRef<HTMLDivElement>(null);
 
@@ -56,6 +60,20 @@ function App() {
     [removePiece],
   );
 
+  const handleAddGridBoard = useCallback(() => {
+    if (gridBoards.length >= 12) return;
+    setGridBoards((prev) => [
+      ...prev,
+      {
+        id: crypto.randomUUID(),
+        position: JSON.parse(JSON.stringify(position)),
+        orientation,
+        turn,
+        highlightedSquares: Array.from(highlightedSquares),
+      },
+    ]);
+  }, [gridBoards.length, position, orientation, turn, highlightedSquares]);
+
   const boardOptions = useMemo<ChessboardOptions>(
     () => ({
       id: "snapshot-board",
@@ -92,26 +110,36 @@ function App() {
   );
 
   return (
-    <ChessboardProvider options={boardOptions}>
-      <main className="font-primary p-3 text-white antialiased sm:p-3 md:p-4 lg:p-4 xl:p-5 2xl:p-6">
-        <div className="container mx-auto flex flex-col gap-3 sm:gap-3 md:gap-4 lg:grid lg:grid-cols-6 lg:gap-4 xl:gap-5 2xl:gap-6">
-          {/* Drag and Drop pieces */}
-          <DragMenu />
+    <>
+      <ChessboardProvider options={boardOptions}>
+        <main className="font-primary p-3 text-white antialiased sm:p-3 md:p-4 lg:p-4 xl:p-5 2xl:p-6 pb-0">
+          <div className="container mx-auto flex flex-col gap-3 sm:gap-3 md:gap-4 lg:grid lg:grid-cols-6 lg:gap-4 xl:gap-5 2xl:gap-6">
+            {/* Drag and Drop pieces */}
+            <DragMenu />
 
-          {/* Chessboard Area */}
-          <BoardArea snapshotRef={snapshotRef} turn={turn} />
+            {/* Chessboard Area */}
+            <BoardArea snapshotRef={snapshotRef} turn={turn} />
 
-          {/* Instructions and Buttons  */}
-          <ButtonArea
-            turn={turn}
-            setTurn={setTurn}
-            snapshotRef={snapshotRef}
-            setOrientation={setOrientation}
-            setPosition={setPosition}
-          />
+            {/* Instructions and Buttons  */}
+            <ButtonArea
+              turn={turn}
+              setTurn={setTurn}
+              snapshotRef={snapshotRef}
+              setOrientation={setOrientation}
+              setPosition={setPosition}
+              onAddGridBoard={handleAddGridBoard}
+              gridIsFull={gridBoards.length >= 12}
+            />
+          </div>
+        </main>
+      </ChessboardProvider>
+
+      <main className="font-primary p-3 text-white antialiased sm:p-3 md:p-4 lg:p-4 xl:p-5 2xl:p-6 pt-0">
+        <div className="container mx-auto">
+          <GridArea gridBoards={gridBoards} setGridBoards={setGridBoards} />
         </div>
       </main>
-    </ChessboardProvider>
+    </>
   );
 }
 
