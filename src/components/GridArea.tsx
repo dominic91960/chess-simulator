@@ -66,58 +66,75 @@ const GridArea: React.FC<GridAreaProps> = ({ gridBoards, setGridBoards }) => {
   };
 
   return (
-    <div className="flex flex-col gap-4 mt-8 bg-neutral-800 p-4">
-      <div className="flex justify-between items-center px-4">
-        <h2 className="text-xl sm:text-2xl font-bold">A4 Grid Configuration ({gridBoards.length}/12)</h2>
+    <div className="mt-8 flex flex-col gap-4 bg-neutral-800 p-4">
+      <div className="flex items-center justify-between px-4">
+        <h2 className="text-xl font-bold sm:text-2xl">
+          A4 Grid Configuration ({gridBoards.length}/12)
+        </h2>
         <button
           type="button"
           className="transition-default flex items-center justify-between gap-2 bg-white/10 px-[1em] py-[0.5em] text-white hover:bg-white/20 disabled:pointer-events-none disabled:opacity-50"
           onClick={exportGridPng}
           disabled={isExporting || gridBoards.length === 0}
         >
-          {isExporting ? "Rendering…" : "Export Grid JPEG"} <FiDownload className="text-[1.1em]" />
+          {isExporting ? "Rendering…" : "Export Grid JPEG"}{" "}
+          <FiDownload className="text-[1.1em]" />
         </button>
       </div>
 
-      <div className="flex justify-center overflow-auto p-4">
+      <div className="flex justify-center overflow-auto p-4 w-full">
         {/* A4 container (210mm x 297mm) */}
         <div
           ref={gridRef}
-          className="bg-white text-black shrink-0 relative"
+          className="relative shrink-0 bg-white text-black"
           style={{
             width: "210mm",
             height: "297mm",
             padding: "10mm",
           }}
         >
-          <div className="w-full h-full grid grid-cols-3 grid-rows-4 gap-4 content-center">
-            {gridBoards.map((board) => (
+          <div className="grid h-full w-full grid-cols-3 grid-rows-4">
+            {gridBoards.map((board, i) => (
               <div
                 key={board.id}
                 draggable
                 onDragStart={(e) => handleDragStart(e, board.id)}
                 onDragOver={handleDragOver}
                 onDrop={(e) => handleDrop(e, board.id)}
-                className="relative border-2 border-transparent hover:border-blue-500 cursor-move transition-colors flex flex-col justify-center items-center aspect-square h-auto group w-full"
+                className="group relative flex cursor-grab flex-col items-start gap-[0.3em] border-2 border-transparent transition-colors hover:border-blue-500"
               >
+                <input
+                  title="Edit Label"
+                  defaultValue={`[${String(i + 1).padStart(2, "0")}]`}
+                  className="w-full max-w-full cursor-pointer leading-[1em] font-bold hover:bg-blue-100 focus:cursor-text focus:outline-1"
+                />
+
                 <button
                   type="button"
-                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 z-10 transition-opacity shadow-sm"
+                  className="absolute -top-2 -right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
                   onClick={() => removeBoard(board.id)}
                   title="Remove from grid"
                 >
                   ×
                 </button>
-                <GridBoardItem board={board} />
+
+                <div className="pointer-events-none aspect-1000/933 w-full">
+                  <GridBoardItem board={board} />
+                </div>
               </div>
             ))}
 
             {/* Empty slots placeholders */}
-            {Array.from({ length: Math.max(0, 12 - gridBoards.length) }).map((_, i) => (
-              <div key={`empty-${i}`} className="border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 aspect-square w-full bg-gray-50">
-                <span className="text-sm">Empty Slot</span>
-              </div>
-            ))}
+            {Array.from({ length: Math.max(0, 12 - gridBoards.length) }).map(
+              (_, i) => (
+                <div
+                  key={`empty-${i}`}
+                  className="flex w-full items-center justify-center border-2 border-dashed border-gray-300 bg-gray-50 text-gray-400"
+                >
+                  <span className="text-sm">Empty Slot</span>
+                </div>
+              ),
+            )}
           </div>
         </div>
       </div>
@@ -126,4 +143,3 @@ const GridArea: React.FC<GridAreaProps> = ({ gridBoards, setGridBoards }) => {
 };
 
 export default GridArea;
-

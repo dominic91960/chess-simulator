@@ -18,7 +18,7 @@ const GridBoardItem: React.FC<{ board: GridBoardData }> = ({ board }) => {
           allowDragging: false,
           showAnimations: false,
           showNotation: false,
-          boardStyle: { border: "4px solid black" },
+          boardStyle: { border: "1px solid black" },
           lightSquareStyle: { backgroundColor: "#FFFFFF" },
           darkSquareStyle: { backgroundColor: "#D3D3D3" },
           squareStyles: Object.fromEntries(
