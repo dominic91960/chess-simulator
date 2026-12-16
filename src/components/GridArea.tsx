@@ -82,18 +82,25 @@ const GridArea: React.FC<GridAreaProps> = ({ gridBoards, setGridBoards }) => {
         </button>
       </div>
 
-      <div className="flex justify-center overflow-auto p-4 w-full">
+      <div className="flex w-full justify-center overflow-auto p-4">
         {/* A4 container (210mm x 297mm) */}
         <div
           ref={gridRef}
-          className="relative shrink-0 bg-white text-black"
+          className="relative flex shrink-0 flex-col gap-[0.5em] bg-white text-black"
           style={{
             width: "210mm",
             height: "297mm",
             padding: "10mm",
           }}
         >
-          <div className="grid h-full w-full grid-cols-3 grid-rows-4">
+          <p
+            contentEditable
+            suppressContentEditableWarning
+            className="font-sinhala w-full max-w-full cursor-text text-center text-[1.5em] font-bold wrap-break-word outline-blue-500 hover:bg-blue-100 hover:outline-1 focus:outline-1"
+          >
+            Add Your Title Here
+          </p>
+          <div className="grid w-full grow grid-cols-3 grid-rows-4">
             {gridBoards.map((board, i) => (
               <div
                 key={board.id}
@@ -106,7 +113,7 @@ const GridArea: React.FC<GridAreaProps> = ({ gridBoards, setGridBoards }) => {
                 <input
                   title="Edit Label"
                   defaultValue={`[${String(i + 1).padStart(2, "0")}]`}
-                  className="w-full max-w-full cursor-pointer leading-[1em] font-bold hover:bg-blue-100 focus:cursor-text focus:outline-1"
+                  className="w-full max-w-full leading-[1em] font-bold outline-blue-500 hover:bg-blue-100 hover:outline-1 focus:outline-1"
                 />
 
                 <button
